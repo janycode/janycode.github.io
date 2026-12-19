@@ -23,16 +23,16 @@
 <meta property="og:site_name" content="姜源の全栈云笔记">
 <meta property="og:description" content="1. 缓存穿透 概念  查不到，缓存层+持久层都压力增大  当用户去查询数据的时候，发现 redis 内存数据库中没有，于是向持久层数据库查询，发现也没有，于是查询失败，当用户过多时，缓存都没有查到，于是都去查持久层数据库，这会给持久层数据库造成很大的压力，此时相当于出现了缓存穿透。   解决方案 × 2   布隆过滤器(★)：是一种数据结构，将所有可能存在的数据哈希到一个足够大的 bitmap">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200815230440.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708130243.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708130401.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708130430.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708131019.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708131759.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708131804.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708131955.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200815230440.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708130243.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708130401.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708130430.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708131019.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708131759.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708131804.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708131955.png">
 <meta property="article:published_time" content="2017-06-20T15:04:05.000Z">
-<meta property="article:modified_time" content="2026-08-16T05:00:32.268Z">
+<meta property="article:modified_time" content="2026-12-19T10:16:33.976Z">
 <meta property="article:author" content="Jerry(姜源)">
 <meta property="article:tag" content="Redis">
 <meta property="article:tag" content="穿透">
@@ -41,7 +41,7 @@
 <meta property="article:tag" content="倾斜">
 <meta property="article:tag" content="淘汰">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200815230440.png">
+<meta name="twitter:image" content="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200815230440.png">
   
   
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -349,19 +349,19 @@
             
             <div class="markdown-body">
               
-              <p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200815230440.png" srcset="/img/loading.gif" lazyload alt="image-20200815230439632"></p>
+              <p><img src="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200815230440.png" srcset="/img/loading.gif" lazyload alt="image-20200815230439632"></p>
 <h3 id="1-缓存穿透"><a href="#1-缓存穿透" class="headerlink" title="1. 缓存穿透"></a>1. 缓存穿透</h3><ul>
 <li><strong>概念</strong>  <code>查不到，缓存层+持久层都压力增大</code></li>
 </ul>
 <p>当用户去查询数据的时候，发现 redis 内存数据库中没有，于是向持久层数据库查询，发现也没有，于是查询失败，当用户过多时，缓存都没有查到，于是都去查持久层数据库，这会给持久层数据库造成很大的压力，此时相当于出现了缓存穿透。</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708130243.png" srcset="/img/loading.gif" lazyload alt="img"></p>
+<p><img src="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708130243.png" srcset="/img/loading.gif" lazyload alt="img"></p>
 <ul>
 <li><strong>解决方案 × 2</strong></li>
 </ul>
 <ol>
 <li><code>布隆过滤器</code>(★)：是一种数据结构，将所有可能存在的数据哈希到一个足够大的 bitmap 中，一个一定不存在的数据会被这个 bitmap 拦截掉，从而避免了对底层存储系统的查询压力。</li>
 </ol>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708130401.png" srcset="/img/loading.gif" lazyload alt="img"></p>
+<p><img src="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708130401.png" srcset="/img/loading.gif" lazyload alt="img"></p>
 <blockquote>
 <p><strong>5TB的硬盘上放满了数据，请写一个算法将这些数据进行排重。如果这些数据是一些32bit大小的数据该如何解决？如果是64bit的呢？</strong><br>对于空间的利用到达了一种极致，那就是Bitmap和布隆过滤器(Bloom Filter)。</p>
 <ul>
@@ -380,7 +380,7 @@
 <ol start="2">
 <li><code>缓存空对象</code>：当存储层查不到时，即使返回的空对象也将其缓存起来，同时设置一个过期时间，之后再访问这个数据将会从缓存中获取，保护后端数据。</li>
 </ol>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708130430.png" srcset="/img/loading.gif" lazyload alt="img"></p>
+<p><img src="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708130430.png" srcset="/img/loading.gif" lazyload alt="img"></p>
 <p>但会有两个问题：</p>
 <ol>
 <li><p>如果空值被缓存起来，就意味着需要更多的空间存储更多的键，会有很多空值的键。</p>
@@ -393,7 +393,7 @@
 </ul>
 <p>指对某一个 key 的频繁访问，在不停的扛着大并发，大并发集中对这一个点进行访问，当这个key在失效的瞬间，持续的大并发就会直接请求数据库，就像在一个屏障上凿开了一个洞，例如微博由于某个热搜导致宕机。</p>
 <p>其实就是：当某个 key 在过期的瞬间，有大量的请求并发访问，这类数据一段是热点数据，由于缓存过期，会同时访问数据库来查询最新数据，并回写缓存，导致数据库瞬间压力过大。</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708131019.png" srcset="/img/loading.gif" lazyload alt="img"></p>
+<p><img src="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708131019.png" srcset="/img/loading.gif" lazyload alt="img"></p>
 <ul>
 <li><strong>解决方案 × 2</strong></li>
 </ul>
@@ -407,8 +407,8 @@
 <li><strong>概念</strong> <code>缓存过期，大量并发导致缓存层+持久层宕机</code></li>
 </ul>
 <p>指在某一个时间段，缓存集中过期失效或 Redis 宕机导致的，例如双十一抢购热门商品，这些商品都会放在缓存中，假设缓存时间为一个小时，一个小时之后，这些商品的缓存都过期了，访问压力瞬间都来到了数据库上，此时数据库会产生周期性的压力波峰，所有的请求都会到达存储层，存储层的调用量暴增，造成存储层挂掉的情况。</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708131759.png" srcset="/img/loading.gif" lazyload alt="img"></p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708131804.png" srcset="/img/loading.gif" lazyload alt="img"></p>
+<p><img src="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708131759.png" srcset="/img/loading.gif" lazyload alt="img"></p>
+<p><img src="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708131804.png" srcset="/img/loading.gif" lazyload alt="img"></p>
 <p>其实比较致命的缓存雪崩，是缓存服务器某个节点宕机或断网，因为自然形成的缓存雪崩，一定是在某个时间段集中创建缓存，此时的数据库还是可以顶住压力的，而缓存服务节点的宕机，对数据库服务器造成的压力是不可预知的，有可能瞬间就把服务器压垮。</p>
 <ul>
 <li><strong>解决方案 × 3</strong></li>
@@ -434,7 +434,7 @@
 <li><strong>概念</strong> <code>某个缓存服务器压力过大而宕机</code></li>
 </ul>
 <p>指某一台 redis 服务器压力过大而导致该服务器宕机。</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20200708131955.png" srcset="/img/loading.gif" lazyload alt="img"></p>
+<p><img src="https://janycode.github.io/img/posts/Redis-%E7%A9%BF%E9%80%8F-%E5%87%BB%E7%A9%BF-%E9%9B%AA%E5%B4%A9-%E5%80%BE%E6%96%9C-%E6%B7%98%E6%B1%B0-%E5%88%A0%E9%99%A4/20200708131955.png" srcset="/img/loading.gif" lazyload alt="img"></p>
 <ul>
 <li><strong>解决方案</strong></li>
 </ul>
@@ -730,8 +730,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="/2017/06/19/05_%E6%95%B0%E6%8D%AE%E5%BA%93/02_MyBatis/MyBatis%20JSON%E8%BD%AC%E6%8D%A2%E5%99%A8/" title="MyBatis JSON转换器">
-                        <span class="hidden-mobile">MyBatis JSON转换器</span>
+                      <a href="/2017/06/20/05_%E6%95%B0%E6%8D%AE%E5%BA%93/04_Redis/Redis%20%E4%BA%8B%E5%8A%A1+%E6%8C%81%E4%B9%85%E5%8C%96+%E8%AE%A2%E9%98%85/" title="Redis 事务+持久化+订阅">
+                        <span class="hidden-mobile">Redis 事务+持久化+订阅</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

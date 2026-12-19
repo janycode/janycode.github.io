@@ -23,19 +23,19 @@
 <meta property="og:site_name" content="姜源の全栈云笔记">
 <meta property="og:description" content="1.什么是ThreadLocalThreadLocal是Therad的局部变量的维护类，在Java中是作为一个特殊的变量存储在。当使用ThreadLocal维护变量时，ThreadLocal为每个使用该变量的线程提供独立的变量副本，所以每一个线程都可以独立地改变自己的副本，而不会影响其它线程所对应的副本。 因为每个Thread内有自己的实例副本，且该副本只能由当前Thread使用，也就不存在多线程">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530221917.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530222158.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530222404.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530222747.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/ThreadLocal%E6%BA%90%E7%A0%81%E4%B8%8E%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E5%88%86%E6%9E%90/20230530221917.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/ThreadLocal%E6%BA%90%E7%A0%81%E4%B8%8E%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E5%88%86%E6%9E%90/20230530222158.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/ThreadLocal%E6%BA%90%E7%A0%81%E4%B8%8E%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E5%88%86%E6%9E%90/20230530222404.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/ThreadLocal%E6%BA%90%E7%A0%81%E4%B8%8E%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E5%88%86%E6%9E%90/20230530222747.png">
 <meta property="article:published_time" content="2021-12-31T13:47:21.000Z">
-<meta property="article:modified_time" content="2026-08-16T05:00:32.396Z">
+<meta property="article:modified_time" content="2026-12-19T10:16:34.323Z">
 <meta property="article:author" content="Jerry(姜源)">
 <meta property="article:tag" content="源码分析">
 <meta property="article:tag" content="线程">
 <meta property="article:tag" content="ThreadLocal">
 <meta property="article:tag" content="内存泄漏">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530221917.png">
+<meta name="twitter:image" content="https://janycode.github.io/img/posts/ThreadLocal%E6%BA%90%E7%A0%81%E4%B8%8E%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E5%88%86%E6%9E%90/20230530221917.png">
   
   
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -383,7 +383,7 @@
 
 <p>可以看到同样通过当前线程，拿到当前线程的threadLocals属性，然后从中获取存储的值并返回。在get的时候，如果Thread中的threadLocals属性未进行初始化，则也会间接调用createMap方法进行初始化操作。</p>
 <p>流程图来汇总一下上述流程：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530221917.png" srcset="/img/loading.gif" lazyload alt="image-20230530221916250"></p>
+<p><img src="https://janycode.github.io/img/posts/ThreadLocal%E6%BA%90%E7%A0%81%E4%B8%8E%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E5%88%86%E6%9E%90/20230530221917.png" srcset="/img/loading.gif" lazyload alt="image-20230530221916250"></p>
 <p>上述流程中给Thread的threadLocals属性初始化的操作，在JDK8中通过debug发现，都没有走createMap方法，暂时还不清楚JVM是如何进行初始化赋值的。而在测试JDK13和JDK14的时候，很明显走了createMap方法。</p>
 <h4 id="3-2-ThreadLoalMap的数据结构"><a href="#3-2-ThreadLoalMap的数据结构" class="headerlink" title="3.2 ThreadLoalMap的数据结构"></a><strong>3.2 ThreadLoalMap的数据结构</strong></h4><p>ThreadLoalMap是ThreadLocal中的一个静态内部类，类似HashMap的数据结构，但并没有实现Map接口。</p>
 <p><code>ThreadLoalMap中初始化了一个大小 16 的Entry数组，Entry对象用来保存每一个key-value键值对</code>。通过上面的set方法，我们已经知道其中的<code>key永远都是ThreadLocal对象</code>。</p>
@@ -391,14 +391,14 @@
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ThreadLocalMap</span> &#123;<br>    <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">Entry</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">WeakReference</span>&lt;ThreadLocal&lt;?&gt;&gt; &#123;<br>        <span class="hljs-comment">/** The value associated with this ThreadLocal. */</span><br>        Object value;<br>        Entry(ThreadLocal&lt;?&gt; k, Object v) &#123;<br>            <span class="hljs-built_in">super</span>(k);<br>            value = v;<br>        &#125;<br>    &#125;<br>    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">int</span> <span class="hljs-variable">INITIAL_CAPACITY</span> <span class="hljs-operator">=</span> <span class="hljs-number">16</span>;<br>    <span class="hljs-comment">// ...</span><br>&#125;<br></code></pre></td></tr></table></figure>
 
 <p>ThreadLoalMap的类图结构如下： </p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530222158.png" srcset="/img/loading.gif" lazyload alt="image-20230530222156299"></p>
+<p><img src="https://janycode.github.io/img/posts/ThreadLocal%E6%BA%90%E7%A0%81%E4%B8%8E%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E5%88%86%E6%9E%90/20230530222158.png" srcset="/img/loading.gif" lazyload alt="image-20230530222156299"></p>
 <p>这里需要留意的是，<code>ThreadLocalMap 类中的 Entry 对象继承自 WeakReference，也就是说它是弱引用。这里会出现内存泄露的情况</code>。（参考下方内容）</p>
 <p>由于hreadLocalMaps是延迟创建的，因此在构造时至少要创建一个Entry对象。这里可以从构造方法中看到：</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs java">ThreadLocalMap(ThreadLocal&lt;?&gt; firstKey, Object firstValue) &#123;<br>    table = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Entry</span>[INITIAL_CAPACITY];<br>    <span class="hljs-type">int</span> <span class="hljs-variable">i</span> <span class="hljs-operator">=</span> firstKey.threadLocalHashCode &amp; (INITIAL_CAPACITY - <span class="hljs-number">1</span>);<br>    table[i] = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Entry</span>(firstKey, firstValue);<br>    size = <span class="hljs-number">1</span>;<br>    setThreshold(INITIAL_CAPACITY);<br>&#125;<br></code></pre></td></tr></table></figure>
 
 <p>上述构造方法，创建了一个默认长度为16的Entry数组，通过hashCode与length位运算确定索引值i。而上面也提到，每个Thread都有一个ThreadLocalMap类型的变量。</p>
 <p>至此，结合Thread，我们可以看到整个数据模型如下：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530222404.png" srcset="/img/loading.gif" lazyload alt="image-20230530222402499"></p>
+<p><img src="https://janycode.github.io/img/posts/ThreadLocal%E6%BA%90%E7%A0%81%E4%B8%8E%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E5%88%86%E6%9E%90/20230530222404.png" srcset="/img/loading.gif" lazyload alt="image-20230530222402499"></p>
 <h4 id="3-3-hash冲突及解决"><a href="#3-3-hash冲突及解决" class="headerlink" title="3.3 hash冲突及解决"></a><strong>3.3 hash冲突及解决</strong></h4><p>我们留意到构造方法中Entry在table中存储位置是通过hashcode算法获得。每个ThreadLocal对象都有一个hash值threadLocalHashCode，每初始化一个ThreadLocal对象，hash值就增加一个固定的大小0x61c88647。</p>
 <p>在向ThreadLocalMap中的Entry数值存储Entry对象时，会根据ThreadLocal对象的hash值，定位到table中的位置i。这里分三种情况：</p>
 <ul>
@@ -411,7 +411,7 @@
 <h3 id="4-ThreadLocal内存泄露"><a href="#4-ThreadLocal内存泄露" class="headerlink" title="4.ThreadLocal内存泄露"></a><strong>4.ThreadLocal内存泄露</strong></h3><p>ThreadLocal使用不当可能会出现内存泄露，进而可能导致内存溢出，接下来就是内存泄露的原因及相关设计思想。</p>
 <h4 id="4-1-内存引用链路"><a href="#4-1-内存引用链路" class="headerlink" title="4.1 内存引用链路"></a><strong>4.1 内存引用链路</strong></h4><p>根据前面对ThreadLocal的分析，得知每个Thread维护一个ThreadLocalMap，它key是ThreadLocal实例本身，value是业务需要存储的Object。也就是说ThreadLocal本身并不存储值，它只是作为一个key来让线程从ThreadLocalMap获取value。</p>
 <p><code>ThreadLocalMap，这个map是使用ThreadLocal的弱引用作为Key的，弱引用的对象在GC时会被回收。</code>因此使用了ThreadLocal后，引用链如图所示：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530222747.png" srcset="/img/loading.gif" lazyload alt="image-20230530222745627"></p>
+<p><img src="https://janycode.github.io/img/posts/ThreadLocal%E6%BA%90%E7%A0%81%E4%B8%8E%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E5%88%86%E6%9E%90/20230530222747.png" srcset="/img/loading.gif" lazyload alt="image-20230530222745627"></p>
 <p>其中虚线表示弱引用。</p>
 <h4 id="4-2-Java中的引用"><a href="#4-2-Java中的引用" class="headerlink" title="4.2 Java中的引用"></a><strong>4.2 Java中的引用</strong></h4><p>Java中通常会存在以下类型的引用：强引用、弱引用、软引用、虚引用。</p>
 <ul>

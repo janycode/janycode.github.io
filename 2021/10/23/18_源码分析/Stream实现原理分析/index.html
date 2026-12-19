@@ -23,17 +23,17 @@
 <meta property="og:site_name" content="姜源の全栈云笔记">
 <meta property="og:description" content="1.Stream 为什么会出现？Stream 出现之前，遍历一个集合最传统的做法大概是用 Iterator，或者 for 循环。这种两种方式都属于外部迭代，然而外部迭代存在着一些问题。  开发者需要自己手写迭代的逻辑，虽然大部分场景迭代逻辑都是每个元素遍历一次。如果存在像排序这样的有状态的中间操作，不得不进行多次迭代。多次迭代会增加临时变量，从而导致内存的浪费。  虽然 Java 5 引入的 fo">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530211939.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530212449.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530212536.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530212842.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Stream%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/20230530211939.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Stream%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/20230530212449.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Stream%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/20230530212536.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Stream%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/20230530212842.png">
 <meta property="article:published_time" content="2021-10-23T13:15:01.000Z">
-<meta property="article:modified_time" content="2026-08-16T05:00:32.395Z">
+<meta property="article:modified_time" content="2026-12-19T10:16:34.322Z">
 <meta property="article:author" content="Jerry(姜源)">
 <meta property="article:tag" content="微服务">
 <meta property="article:tag" content="Stream">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530211939.png">
+<meta name="twitter:image" content="https://janycode.github.io/img/posts/Stream%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/20230530211939.png">
   
   
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -378,7 +378,7 @@
 </ul>
 <h3 id="3-2-总观全局"><a href="#3-2-总观全局" class="headerlink" title="3.2 总观全局"></a>3.2 总观全局</h3><p><strong>Stream 处理数据的过程可以类别成工厂的流水线。数据可以看做流水线上的原料，对数据的操作可以看做流水线上的工人对原料的操作。</strong></p>
 <p>事实上 Stream 只是一个接口，并没有操作的缺省实现。最主要的实现是<code>ReferencePipeline</code>，而 <code>ReferencePipeline</code> 继承自<code>AbstractPipeline</code> ，<code>AbstractPipeline</code> 实现了 BaseStream 接口并实现了它的方法。但 <code>ReferencePipeline</code> 仍然是一个抽象类，因为它并没有实现所有的抽象方法，比如 <code>AbstractPipeline</code> 中的 <code>opWrapSink</code>。<code>ReferencePipeline</code>内部定义了三个静态内部类，分别是：<code>Head, StatelessOp, StatefulOp</code>，但只有 Head 不再是抽象类。</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530211939.png" srcset="/img/loading.gif" lazyload alt="image-20230530211937664"></p>
+<p><img src="https://janycode.github.io/img/posts/Stream%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/20230530211939.png" srcset="/img/loading.gif" lazyload alt="image-20230530211937664"></p>
 <p>流水线的结构有点像双向链表，节点之间通过引用连接。节点可以分为三类，控制数据输入的节点、操作数据的中间节点和控制数据输出的节点。</p>
 <p>ReferencePipeline 包含了控制数据流入的 Head ，中间操作 <code>StatelessOp, StatefulOp</code>，终止操作 <code>TerminalOp</code>。</p>
 <p>Stream 常用的流操作包括：</p>
@@ -418,7 +418,7 @@
 
 <p>所以各个节点组成了一个双向链表的结构。</p>
 </blockquote>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530212449.png" srcset="/img/loading.gif" lazyload alt="image-20230530212447616"></p>
+<p><img src="https://janycode.github.io/img/posts/Stream%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/20230530212449.png" srcset="/img/loading.gif" lazyload alt="image-20230530212447616"></p>
 <h4 id="3-3-3-组装流水线"><a href="#3-3-3-组装流水线" class="headerlink" title="3.3.3 组装流水线"></a>3.3.3 组装流水线</h4><p>最后来看一下终止操作 .collect() 接收的是返回类型对应的 Collector。</p>
 <blockquote>
 <p>此例中的 Collectors.toList() 是 Collectors 针对 ArrayList 的创建的 CollectorImpl 的实例。</p>
@@ -441,7 +441,7 @@
 <h5 id="wrapSink"><a href="#wrapSink" class="headerlink" title="wrapSink()"></a><code>wrapSink()</code></h5><p>将最后一个节点创建的 Sink 传入，并且看到里面有个 for 循环。</p>
 <p>每个节点都记录了上一节点的引用( <code>previousStage</code> )和每一个节点的深度(<code>depth</code> )。</p>
 <p>所以这个 for 循环是从最后一个节点开始，到第二个节点结束。每一次循环都是将上一节点的 <code>combinedFlags</code> 和当前的 Sink 包起来生成一个新的 Sink 。这和前面拼接各个操作很类似，只不过拼接的是 Sink 的实现类的实例，方向相反。</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530212536.png" srcset="/img/loading.gif" lazyload alt="image-20230530212535434"></p>
+<p><img src="https://janycode.github.io/img/posts/Stream%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/20230530212536.png" srcset="/img/loading.gif" lazyload alt="image-20230530212535434"></p>
 <blockquote>
 <p>(Head.combinedFlags, (StatelessOp.combinedFlags, (StatefulOp.combinedFlags,(StatefulOp.combinedFlags ,TerminalOp.sink)))</p>
 </blockquote>
@@ -460,7 +460,7 @@
 <blockquote>
 <p>突然想到宋丹丹老师的要把大象放冰箱要几步?</p>
 </blockquote>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230530212842.png" srcset="/img/loading.gif" lazyload alt="image-20230530212841146"></p>
+<p><img src="https://janycode.github.io/img/posts/Stream%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%88%86%E6%9E%90/20230530212842.png" srcset="/img/loading.gif" lazyload alt="image-20230530212841146"></p>
 <blockquote>
 <p>注：图中蓝色线表示数据实际的处理流程。</p>
 </blockquote>

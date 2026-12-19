@@ -23,15 +23,15 @@
 <meta property="og:site_name" content="姜源の全栈云笔记">
 <meta property="og:description" content="1. JDBC 封装连接数据库工具类 1.1 可重用方式封装了获取连接、释放资源两个方法：public static Connection getConnection( )public static void closeAll(Connection c, Statement s, ResultSet r) 1234567891011121314151617181920212223242526272">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230316140739.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230316140807.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/ORM%E5%B0%81%E8%A3%85DAO%E6%80%9D%E6%83%B3/20230316140739.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/ORM%E5%B0%81%E8%A3%85DAO%E6%80%9D%E6%83%B3/20230316140807.png">
 <meta property="article:published_time" content="2016-04-28T14:15:35.000Z">
-<meta property="article:modified_time" content="2026-08-16T05:00:32.202Z">
+<meta property="article:modified_time" content="2026-12-19T10:16:33.774Z">
 <meta property="article:author" content="Jerry(姜源)">
 <meta property="article:tag" content="ORM">
 <meta property="article:tag" content="JDBC">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230316140739.png">
+<meta name="twitter:image" content="https://janycode.github.io/img/posts/ORM%E5%B0%81%E8%A3%85DAO%E6%80%9D%E6%83%B3/20230316140739.png">
   
   
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -339,7 +339,7 @@
             
             <div class="markdown-body">
               
-              <h3 id="1-JDBC-封装连接数据库工具类"><a href="#1-JDBC-封装连接数据库工具类" class="headerlink" title="1. JDBC 封装连接数据库工具类"></a>1. JDBC 封装连接数据库工具类</h3><p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230316140739.png" srcset="/img/loading.gif" lazyload alt="image-20230316140738757"></p>
+              <h3 id="1-JDBC-封装连接数据库工具类"><a href="#1-JDBC-封装连接数据库工具类" class="headerlink" title="1. JDBC 封装连接数据库工具类"></a>1. JDBC 封装连接数据库工具类</h3><p><img src="https://janycode.github.io/img/posts/ORM%E5%B0%81%E8%A3%85DAO%E6%80%9D%E6%83%B3/20230316140739.png" srcset="/img/loading.gif" lazyload alt="image-20230316140738757"></p>
 <h4 id="1-1-可重用方式"><a href="#1-1-可重用方式" class="headerlink" title="1.1 可重用方式"></a>1.1 可重用方式</h4><p>封装了获取连接、释放资源两个方法：<br>public static Connection <code>getConnection</code>( )<br>public static void <code>closeAll</code>(Connection c, Statement s, ResultSet r)</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * JDBC 可重用性方案</span><br><span class="hljs-comment"> */</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">DBUtils</span> &#123;<br><br>    <span class="hljs-comment">// 类加载，加载驱动</span><br>    <span class="hljs-keyword">static</span> &#123;<br>        <span class="hljs-keyword">try</span> &#123;<br>            Class.forName(<span class="hljs-string">&quot;com.mysql.jdbc.Driver&quot;</span>);<br>        &#125; <span class="hljs-keyword">catch</span> (ClassNotFoundException e) &#123;<br>            e.printStackTrace();<br>        &#125;<br>    &#125;<br><br>    <span class="hljs-comment">/**</span><br><span class="hljs-comment">     * 重用方法，每次都是新的 Connection - 硬编码（写死）</span><br><span class="hljs-comment">     * <span class="hljs-doctag">@return</span> 一个数据库连接对象</span><br><span class="hljs-comment">     */</span><br>    <span class="hljs-keyword">public</span> Connection <span class="hljs-title function_">getConnection</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-type">Connection</span> <span class="hljs-variable">connection</span> <span class="hljs-operator">=</span> <span class="hljs-literal">null</span>;<br>        <span class="hljs-keyword">try</span> &#123;<br>            <span class="hljs-type">String</span> <span class="hljs-variable">url</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;jdbc:mysql://localhost:3306/companydb?useUnicode=true&amp;characterEncoding=utf8&quot;</span>;<br>            connection = DriverManager.getConnection(url, <span class="hljs-string">&quot;root&quot;</span>, <span class="hljs-string">&quot;admin123&quot;</span>);<br>        &#125; <span class="hljs-keyword">catch</span> (SQLException e) &#123;<br>            e.printStackTrace();<br>        &#125;<br>        <span class="hljs-keyword">return</span> connection;<br>    &#125;<br><br>    <span class="hljs-comment">// 关闭资源</span><br>    <span class="hljs-keyword">public</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">closeAll</span><span class="hljs-params">(Connection c, Statement s, ResultSet r)</span> &#123;<br>        <span class="hljs-keyword">try</span> &#123;<br>            <span class="hljs-keyword">if</span> (r != <span class="hljs-literal">null</span>) &#123;<br>                r.close();<br>            &#125;<br>            <span class="hljs-keyword">if</span> (s != <span class="hljs-literal">null</span>) &#123;<br>                s.close();<br>            &#125;<br>            <span class="hljs-keyword">if</span> (c != <span class="hljs-literal">null</span>) &#123;<br>                c.close();<br>            &#125;<br>        &#125; <span class="hljs-keyword">catch</span> (SQLException e) &#123;<br>            e.printStackTrace();<br>        &#125;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
@@ -362,7 +362,7 @@
 
 
 
-<h3 id="补充：String、java-util-Date、java-sql-Date-之间的转换"><a href="#补充：String、java-util-Date、java-sql-Date-之间的转换" class="headerlink" title="补充：String、java.util.Date、java.sql.Date 之间的转换"></a>补充：String、java.util.Date、java.sql.Date 之间的转换</h3><p>看我一张图，胜写10行码！<br><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230316140807.png" srcset="/img/loading.gif" lazyload alt="image-20230316140806732"></p>
+<h3 id="补充：String、java-util-Date、java-sql-Date-之间的转换"><a href="#补充：String、java-util-Date、java-sql-Date-之间的转换" class="headerlink" title="补充：String、java.util.Date、java.sql.Date 之间的转换"></a>补充：String、java.util.Date、java.sql.Date 之间的转换</h3><p>看我一张图，胜写10行码！<br><img src="https://janycode.github.io/img/posts/ORM%E5%B0%81%E8%A3%85DAO%E6%80%9D%E6%83%B3/20230316140807.png" srcset="/img/loading.gif" lazyload alt="image-20230316140806732"></p>
 
               
             </div>
@@ -585,8 +585,8 @@
                   <article class="post-next col-6">
                     
                     
-                      <a href="/2016/04/28/02_%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/01_Java/03_JDBC/c3p0%E8%BF%9E%E6%8E%A5%E6%B1%A0/" title="c3p0连接池">
-                        <span class="hidden-mobile">c3p0连接池</span>
+                      <a href="/2016/04/28/02_%E7%BC%96%E7%A8%8B%E8%AF%AD%E8%A8%80/01_Java/03_JDBC/JDBC%E5%BC%80%E5%8F%91/" title="JDBC开发">
+                        <span class="hidden-mobile">JDBC开发</span>
                         <span class="visible-mobile">下一篇</span>
                         <i class="iconfont icon-arrowright"></i>
                       </a>

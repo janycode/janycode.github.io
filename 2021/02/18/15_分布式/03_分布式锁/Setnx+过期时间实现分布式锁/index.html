@@ -23,19 +23,19 @@
 <meta property="og:site_name" content="姜源の全栈云笔记">
 <meta property="og:description" content="验证代码已放在 git：https:&#x2F;&#x2F;github.com&#x2F;janycode&#x2F;eelock.git  1. Redis分布式锁理论Redis有一系列的命令，特点是以NX结尾，NX是Not eXists的缩写，如SETNX命令就应该理解为：SET if Not eXists。设置成功，返回 1 。 设置失败，返回 0由于Redis为单进程单线程模式，采用队列模式将并发访问变成串行访问，命令是一">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20220207094645.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20210218120721.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20210218120145.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20210218120241.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20210218120527.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Setnx-%E8%BF%87%E6%9C%9F%E6%97%B6%E9%97%B4%E5%AE%9E%E7%8E%B0%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/20220207094645.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Setnx-%E8%BF%87%E6%9C%9F%E6%97%B6%E9%97%B4%E5%AE%9E%E7%8E%B0%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/20210218120721.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Setnx-%E8%BF%87%E6%9C%9F%E6%97%B6%E9%97%B4%E5%AE%9E%E7%8E%B0%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/20210218120145.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Setnx-%E8%BF%87%E6%9C%9F%E6%97%B6%E9%97%B4%E5%AE%9E%E7%8E%B0%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/20210218120241.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/Setnx-%E8%BF%87%E6%9C%9F%E6%97%B6%E9%97%B4%E5%AE%9E%E7%8E%B0%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/20210218120527.png">
 <meta property="article:published_time" content="2021-02-18T00:02:52.000Z">
-<meta property="article:modified_time" content="2026-08-16T05:00:32.373Z">
+<meta property="article:modified_time" content="2026-12-19T10:16:34.276Z">
 <meta property="article:author" content="Jerry(姜源)">
+<meta property="article:tag" content="架构">
 <meta property="article:tag" content="注解">
 <meta property="article:tag" content="Redis">
-<meta property="article:tag" content="架构">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20220207094645.png">
+<meta name="twitter:image" content="https://janycode.github.io/img/posts/Setnx-%E8%BF%87%E6%9C%9F%E6%97%B6%E9%97%B4%E5%AE%9E%E7%8E%B0%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/20220207094645.png">
   
   
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -343,7 +343,7 @@
             
             <div class="markdown-body">
               
-              <p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20220207094645.png" srcset="/img/loading.gif" lazyload alt="image-20220207094644153"></p>
+              <p><img src="https://janycode.github.io/img/posts/Setnx-%E8%BF%87%E6%9C%9F%E6%97%B6%E9%97%B4%E5%AE%9E%E7%8E%B0%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/20220207094645.png" srcset="/img/loading.gif" lazyload alt="image-20220207094644153"></p>
 <blockquote>
 <p>验证代码已放在 git：<a target="_blank" rel="noopener" href="https://github.com/janycode/eelock.git">https://github.com/janycode/eelock.git</a></p>
 </blockquote>
@@ -396,12 +396,12 @@
   <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-keyword">package</span> com.example.eelock.controller;<br><br><span class="hljs-keyword">import</span> com.example.eelock.anno.RedisLock;<br><span class="hljs-keyword">import</span> com.example.eelock.pojo.Userinfo;<br><span class="hljs-keyword">import</span> com.example.eelock.service.RedisService;<br><span class="hljs-keyword">import</span> org.springframework.beans.factory.annotation.Autowired;<br><span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.GetMapping;<br><span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.PostMapping;<br><span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RequestMapping;<br><span class="hljs-keyword">import</span> org.springframework.web.bind.annotation.RestController;<br><br><span class="hljs-keyword">import</span> java.util.UUID;<br><br><span class="hljs-comment">/**</span><br><span class="hljs-comment"> * <span class="hljs-doctag">@Class</span>: TestRedisLock</span><br><span class="hljs-comment"> * <span class="hljs-doctag">@Description</span>:</span><br><span class="hljs-comment"> * <span class="hljs-doctag">@Author</span>: Jerry(姜源)</span><br><span class="hljs-comment"> * <span class="hljs-doctag">@Create</span>: 21/02/18 11:04</span><br><span class="hljs-comment"> */</span><br><span class="hljs-meta">@RestController</span><br><span class="hljs-meta">@RequestMapping(&quot;api/redislock&quot;)</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TestEeLock</span> &#123;<br>    <span class="hljs-meta">@Autowired</span><br>    <span class="hljs-keyword">private</span> RedisService redisService;<br><br>    <span class="hljs-meta">@RedisLock(key = &quot;REDISLOCK_TEST&quot;)</span><br>    <span class="hljs-meta">@GetMapping(&quot;test&quot;)</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">test</span><span class="hljs-params">()</span> &#123;<br>        <span class="hljs-keyword">return</span> UUID.randomUUID().toString();<br>    &#125;<br><br>    <span class="hljs-meta">@PostMapping(&quot;testlock1&quot;)</span><br>    <span class="hljs-meta">@RedisLock(key = &quot;#args[1]&quot;)</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">testLock1</span><span class="hljs-params">(Userinfo userinfo, String testKey)</span> &#123;<br>        System.out.println(<span class="hljs-string">&quot;[分布式锁]测试1：&quot;</span> + userinfo.getName());<br>        <span class="hljs-keyword">return</span> userinfo.getName();<br>    &#125;<br><br>    <span class="hljs-meta">@PostMapping(&quot;testlock2&quot;)</span><br>    <span class="hljs-meta">@RedisLock(key = &quot;#args[0].getName&quot;)</span><br>    <span class="hljs-keyword">public</span> String <span class="hljs-title function_">testLock2</span><span class="hljs-params">(Userinfo userinfo, String testKey)</span> &#123;<br>        System.out.println(<span class="hljs-string">&quot;[分布式锁]测试2：&quot;</span> + userinfo.getName());<br>        <span class="hljs-keyword">return</span> userinfo.getName();<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure></li>
 </ul>
 <p>test：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20210218120721.png" srcset="/img/loading.gif" lazyload alt="image-20210218120720289"></p>
+<p><img src="https://janycode.github.io/img/posts/Setnx-%E8%BF%87%E6%9C%9F%E6%97%B6%E9%97%B4%E5%AE%9E%E7%8E%B0%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/20210218120721.png" srcset="/img/loading.gif" lazyload alt="image-20210218120720289"></p>
 <p>testlock1:</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20210218120145.png" srcset="/img/loading.gif" lazyload alt="image-20210218120144483"></p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20210218120241.png" srcset="/img/loading.gif" lazyload alt="image-20210218120240627"></p>
+<p><img src="https://janycode.github.io/img/posts/Setnx-%E8%BF%87%E6%9C%9F%E6%97%B6%E9%97%B4%E5%AE%9E%E7%8E%B0%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/20210218120145.png" srcset="/img/loading.gif" lazyload alt="image-20210218120144483"></p>
+<p><img src="https://janycode.github.io/img/posts/Setnx-%E8%BF%87%E6%9C%9F%E6%97%B6%E9%97%B4%E5%AE%9E%E7%8E%B0%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/20210218120241.png" srcset="/img/loading.gif" lazyload alt="image-20210218120240627"></p>
 <p>testlock2:</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20210218120527.png" srcset="/img/loading.gif" lazyload alt="image-20210218120526392"></p>
+<p><img src="https://janycode.github.io/img/posts/Setnx-%E8%BF%87%E6%9C%9F%E6%97%B6%E9%97%B4%E5%AE%9E%E7%8E%B0%E5%88%86%E5%B8%83%E5%BC%8F%E9%94%81/20210218120527.png" srcset="/img/loading.gif" lazyload alt="image-20210218120526392"></p>
 
               
             </div>
@@ -444,11 +444,11 @@
     <div class="post-meta">
       <i class="iconfont icon-tags"></i>
       
+        <a href="/tags/%E6%9E%B6%E6%9E%84/">#架构</a>
+      
         <a href="/tags/%E6%B3%A8%E8%A7%A3/">#注解</a>
       
         <a href="/tags/Redis/">#Redis</a>
-      
-        <a href="/tags/%E6%9E%B6%E6%9E%84/">#架构</a>
       
     </div>
   

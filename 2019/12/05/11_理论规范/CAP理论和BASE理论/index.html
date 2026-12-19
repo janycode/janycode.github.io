@@ -23,15 +23,15 @@
 <meta property="og:site_name" content="姜源の全栈云笔记">
 <meta property="og:description" content="一、CAP 理论1.1 基本概念1. 一致性 C:Consistency在分布式环境中，一致性是指数据在多个节点之间能够保持一致的特性。如果在某个节点上执行变更操作后，用户可以立即从其他任意节点上读取到变更后的数据，那么就认为这样的系统具备强一致性。 2. 可用性 A:Availability可用性是指系统提供的服务必须一直处于可用状态，对于用户的每一个操作请求总是能够在有限的时间内返回结果。它主">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230605210317.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230605210345.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/CAP%E7%90%86%E8%AE%BA%E5%92%8CBASE%E7%90%86%E8%AE%BA/20230605210317.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/CAP%E7%90%86%E8%AE%BA%E5%92%8CBASE%E7%90%86%E8%AE%BA/20230605210345.png">
 <meta property="article:published_time" content="2019-12-05T13:01:36.000Z">
-<meta property="article:modified_time" content="2026-08-16T05:00:32.320Z">
+<meta property="article:modified_time" content="2026-12-19T10:16:34.170Z">
 <meta property="article:author" content="Jerry(姜源)">
 <meta property="article:tag" content="CAP">
 <meta property="article:tag" content="BASE">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230605210317.png">
+<meta name="twitter:image" content="https://janycode.github.io/img/posts/CAP%E7%90%86%E8%AE%BA%E5%92%8CBASE%E7%90%86%E8%AE%BA/20230605210317.png">
   
   
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -351,7 +351,7 @@
 <p><code>一个分布式系统不可能同时满足一致性（C：Consistency）、可用性（A：Availability）和分区容错性（P：Partition tolerance）这三个需求，最多只能同时满足其中的两个</code>。</p>
 <p>解释说明：</p>
 <p>首先对于一个分布式系统而言，网络分区是不可避免的，不可能永远不出现网络故障，所以分区容错性 P 必须要保证。假设一个分布式系统中出现了网络分区，如下：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230605210317.png" srcset="/img/loading.gif" lazyload alt="image-20230605210316085"></p>
+<p><img src="https://janycode.github.io/img/posts/CAP%E7%90%86%E8%AE%BA%E5%92%8CBASE%E7%90%86%E8%AE%BA/20230605210317.png" srcset="/img/loading.gif" lazyload alt="image-20230605210316085"></p>
 <p>假设用户 1 向节点 1 上增加了 10 个数据，但节点 1 和节点 2 之间因为网络分区而无法进行数据同步，碰巧用户 2 此时发起了查询请求，此时有两种处理方案：</p>
 <ul>
 <li><strong>放弃 A，保证 C</strong>：即对于用户 2 的查询返回失败，直至节点 1 上的数据同步至节点 2，两者的数据都变为 60 为止；</li>
@@ -364,7 +364,7 @@
 <li><strong>保证 CP ，放弃 A</strong>：这种情况下如果发生了网络分区故障，此时节点间的数据就无法同步。因此在故障修复前都需要放弃对外提供服务，直至网络恢复，数据到达一致为止。</li>
 <li><strong>保证 AP ，放弃 C</strong>：这种情况相当于放弃一致性。具体而言，是放弃数据的强一致性，但保证数据的最终一致性。因为不论是什么系统，数据最终都需要保持一致，否则整个系统就无法使用。在这种策略下，在某个短暂的时间窗口内会存在数据不一致的情况。</li>
 </ul>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230605210345.png" srcset="/img/loading.gif" lazyload alt="image-20230605210341374"></p>
+<p><img src="https://janycode.github.io/img/posts/CAP%E7%90%86%E8%AE%BA%E5%92%8CBASE%E7%90%86%E8%AE%BA/20230605210345.png" srcset="/img/loading.gif" lazyload alt="image-20230605210341374"></p>
 <h2 id="二、BASE-理论"><a href="#二、BASE-理论" class="headerlink" title="二、BASE 理论"></a>二、BASE 理论</h2><p>BASE是对<code>基本可用（Basically Available）、软状态（ Soft State）、最终一致性（ Eventually Consistent）</code>三个短语的简写，它是对 CAP 理论中 AP 策略的延伸。其核心是<code>即便无法做到强一致性，但每个系统应用都应该根据自身业务的特点，采取适当的方式来保证系统的最终一致性</code>。</p>
 <p>而具体的方案就体现在这三个短语上：</p>
 <h4 id="1-基本可用-BA-Basically-Available"><a href="#1-基本可用-BA-Basically-Available" class="headerlink" title="1. 基本可用 BA:Basically Available"></a>1. 基本可用 BA:Basically Available</h4><p>基本可用是指分布式系统在出现不可预知的故障时，允许损失部分可用性，例如：</p>

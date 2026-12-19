@@ -23,18 +23,18 @@
 <meta property="og:site_name" content="姜源の全栈云笔记">
 <meta property="og:description" content="每天100w次登陆请求, 8G 内存该如何设置JVM参数，大概可以分为以下8个步骤。 1. 8G内存JVM参数设置步骤Step1：新系统上线如何规划容量？1.套路总结 任何新的业务系统在上线以前都需要去估算服务器配置和JVM的内存参数，这个容量与资源规划并不仅仅是系统架构师的随意估算的，需要根据系统所在业务场景去估算，推断出来一个系统运行模型，评估JVM性能和GC频率等等指标。以下是结合大牛经验以">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230224112702.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230224133905.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230224173758.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230224173825.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230224173916.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/4Cpu8G%E7%9A%84JVM%E5%8F%82%E6%95%B0%E8%AE%BE%E7%BD%AE%E6%96%B9%E6%A1%88/20230224112702.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/4Cpu8G%E7%9A%84JVM%E5%8F%82%E6%95%B0%E8%AE%BE%E7%BD%AE%E6%96%B9%E6%A1%88/20230224133905.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/4Cpu8G%E7%9A%84JVM%E5%8F%82%E6%95%B0%E8%AE%BE%E7%BD%AE%E6%96%B9%E6%A1%88/20230224173758.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/4Cpu8G%E7%9A%84JVM%E5%8F%82%E6%95%B0%E8%AE%BE%E7%BD%AE%E6%96%B9%E6%A1%88/20230224173825.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/4Cpu8G%E7%9A%84JVM%E5%8F%82%E6%95%B0%E8%AE%BE%E7%BD%AE%E6%96%B9%E6%A1%88/20230224173916.png">
 <meta property="article:published_time" content="2022-12-24T03:07:39.000Z">
-<meta property="article:modified_time" content="2026-08-16T05:00:32.277Z">
+<meta property="article:modified_time" content="2026-12-19T10:16:34.004Z">
 <meta property="article:author" content="Jerry(姜源)">
 <meta property="article:tag" content="JVM">
 <meta property="article:tag" content="jstack">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230224112702.png">
+<meta name="twitter:image" content="https://janycode.github.io/img/posts/4Cpu8G%E7%9A%84JVM%E5%8F%82%E6%95%B0%E8%AE%BE%E7%BD%AE%E6%96%B9%E6%A1%88/20230224112702.png">
   
   
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -375,7 +375,7 @@
 </ul>
 <h4 id="CMS和G1"><a href="#CMS和G1" class="headerlink" title="CMS和G1"></a>CMS和G1</h4><p>目前主流的垃圾回收器配置是新生代采用ParNew，老年代采用CMS组合的方式，或者是完全采用G1回收器，</p>
 <p>从未来的趋势来看，G1是官方维护和更为推崇的垃圾回收器。</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230224112702.png" srcset="/img/loading.gif" lazyload alt="image-20230224112701123"></p>
+<p><img src="https://janycode.github.io/img/posts/4Cpu8G%E7%9A%84JVM%E5%8F%82%E6%95%B0%E8%AE%BE%E7%BD%AE%E6%96%B9%E6%A1%88/20230224112702.png" srcset="/img/loading.gif" lazyload alt="image-20230224112701123"></p>
 <p>业务系统:</p>
 <ul>
 <li>延迟敏感的推荐CMS；</li>
@@ -477,7 +477,7 @@
 <p>于是可以更新下JVM参数设置：</p>
 <figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs routeros">-Xms3072M -Xmx3072M -Xmn2048M -Xss1M -XX:<span class="hljs-attribute">MetaspaceSize</span>=256M -XX:<span class="hljs-attribute">MaxMetaspaceSize</span>=256M  -XX:<span class="hljs-attribute">SurvivorRatio</span>=8  <br><br>说明：<br>‐Xmn2048M ‐XX:<span class="hljs-attribute">SurvivorRatio</span>=8 <br>年轻代大小2g，eden与survivor的比例为8:1:1，也就是1.6g:0.2g:0.2g<br></code></pre></td></tr></table></figure>
 
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230224133905.png" srcset="/img/loading.gif" lazyload alt="image-20230224133903637"></p>
+<p><img src="https://janycode.github.io/img/posts/4Cpu8G%E7%9A%84JVM%E5%8F%82%E6%95%B0%E8%AE%BE%E7%BD%AE%E6%96%B9%E6%A1%88/20230224133905.png" srcset="/img/loading.gif" lazyload alt="image-20230224133903637"></p>
 <p>survivor达到200m，如果几十兆对象到底survivor， survivor 也不一定超过 50%</p>
 <p>这样可以防止每次垃圾回收过后，survivor对象太早超过 50% </p>
 <p>这样就降低了因为对象动态年龄判断原则导致的对象频繁进入老年代的问题</p>
@@ -620,7 +620,7 @@
 <p>选择性其实就集中在 CMS、G1、ZGC 上。而对于某些定时任务，使用并行收集器，是一个比较好的选择。</p>
 <h2 id="5-Hotspot为什么使用元空间替换了永久代？"><a href="#5-Hotspot为什么使用元空间替换了永久代？" class="headerlink" title="5. Hotspot为什么使用元空间替换了永久代？"></a>5. Hotspot为什么使用元空间替换了永久代？</h2><p><strong>什么是元空间？什么是永久代？为什么用元空间代替永久代？</strong></p>
 <p>先回顾一下<strong>方法区</strong>吧,看看虚拟机运行时数据内存图，如下:</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230224173758.png" srcset="/img/loading.gif" lazyload alt="image-20230224173756894"></p>
+<p><img src="https://janycode.github.io/img/posts/4Cpu8G%E7%9A%84JVM%E5%8F%82%E6%95%B0%E8%AE%BE%E7%BD%AE%E6%96%B9%E6%A1%88/20230224173758.png" srcset="/img/loading.gif" lazyload alt="image-20230224173756894"></p>
 <p>方法区和堆一样，是各个线程共享的内存区域，它用于存储已被虚拟机加载的类信息、常量、静态变量、即时编译后的代码等数据。</p>
 <p><strong>什么是永久代？它和方法区有什么关系呢？</strong></p>
 <p>如果在HotSpot虚拟机上开发、部署，很多程序员都把方法区称作永久代。</p>
@@ -631,7 +631,7 @@
 <p>换句话说，就是方法区还是在的，只是实现变了，从永久代变为元空间了。</p>
 <p><strong>为什么使用元空间替换了永久代？</strong></p>
 <p>永久代的方法区，和堆使用的物理内存是连续的。堆和方法区的物理存储：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230224173825.png" srcset="/img/loading.gif" lazyload alt="image-20230224173824837"></p>
+<p><img src="https://janycode.github.io/img/posts/4Cpu8G%E7%9A%84JVM%E5%8F%82%E6%95%B0%E8%AE%BE%E7%BD%AE%E6%96%B9%E6%A1%88/20230224173825.png" srcset="/img/loading.gif" lazyload alt="image-20230224173824837"></p>
 <p><strong>永久代</strong>是通过以下这两个参数配置大小的~</p>
 <ul>
 <li><code>-XX:PremSize</code>：设置永久代的初始大小</li>
@@ -640,7 +640,7 @@
 <p>对于<strong>永久代</strong>，如果动态生成很多class的话，就很可能出现<strong>java.lang.OutOfMemoryError:PermGen space错误</strong>，因为永久代空间配置有限嘛。最典型的场景是，在web开发比较多jsp页面的时候。</p>
 <p>JDK8之后，方法区存在于元空间(Metaspace)。</p>
 <p>物理内存不再与堆连续，而是直接存在于本地内存中，理论上机器<strong>内存有多大，元空间就有多大</strong>。</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230224173916.png" srcset="/img/loading.gif" lazyload alt="image-20230224173915737"></p>
+<p><img src="https://janycode.github.io/img/posts/4Cpu8G%E7%9A%84JVM%E5%8F%82%E6%95%B0%E8%AE%BE%E7%BD%AE%E6%96%B9%E6%A1%88/20230224173916.png" srcset="/img/loading.gif" lazyload alt="image-20230224173915737"></p>
 <p>可以通过以下的参数来设置元空间的大小：</p>
 <ul>
 <li><code>-XX:MetaspaceSize</code>，初始空间大小，达到该值就会触发垃圾收集进行类型卸载，同时GC会对该值进行调整：如果释放了大量的空间，就适当降低该值；如果释放了很少的空间，那么在不超过MaxMetaspaceSize时，适当提高该值。</li>

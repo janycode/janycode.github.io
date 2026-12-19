@@ -23,18 +23,18 @@
 <meta property="og:site_name" content="姜源の全栈云笔记">
 <meta property="og:description" content="参考资料： 《Trouble Shooting Guide for JavaSE 6 with HotSpot VM》: http:&#x2F;&#x2F;www.oracle.com&#x2F;technetwork&#x2F;java&#x2F;javase&#x2F;tsg-vm-149989.pdf  VisualVM: http:&#x2F;&#x2F;docs.oracle.com&#x2F;javase&#x2F;7&#x2F;docs&#x2F;technotes&#x2F;guides&#x2F;visualvm&#x2F;">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20220206000914.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20220206001150.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20220206001327.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20250324094633.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20220206001434.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/jstack-jmap-jstat/20220206000914.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/jstack-jmap-jstat/20220206001150.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/jstack-jmap-jstat/20220206001327.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/jstack-jmap-jstat/20250324094633.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/jstack-jmap-jstat/20220206001434.png">
 <meta property="article:published_time" content="2020-06-11T04:17:17.000Z">
-<meta property="article:modified_time" content="2026-08-16T05:00:32.276Z">
+<meta property="article:modified_time" content="2026-12-19T10:16:34.007Z">
 <meta property="article:author" content="Jerry(姜源)">
 <meta property="article:tag" content="JVM">
 <meta property="article:tag" content="jstack">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20220206000914.png">
+<meta name="twitter:image" content="https://janycode.github.io/img/posts/jstack-jmap-jstat/20220206000914.png">
   
   
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -371,7 +371,7 @@
 <figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">root</span>@ubuntu:/# ps -ef | grep mrf-center | grep -v grep<br><span class="hljs-attribute">root</span>     <span class="hljs-number">21711</span>     <span class="hljs-number">1</span>  <span class="hljs-number">1</span> <span class="hljs-number">14</span>:<span class="hljs-number">47</span> pts/<span class="hljs-number">3</span>    <span class="hljs-number">00</span>:<span class="hljs-number">02</span>:<span class="hljs-number">10</span> java -jar mrf-center.jar<br></code></pre></td></tr></table></figure>
 
 <p>得到进程ID为21711，第二步找出该进程内最耗费CPU的线程，可以使用ps -Lfp pid或者ps -mp pid -o THREAD, tid, time或者top -Hp pid，我这里用第三个，输出如下：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20220206000914.png" srcset="/img/loading.gif" lazyload alt="image-20220206000913264"></p>
+<p><img src="https://janycode.github.io/img/posts/jstack-jmap-jstat/20220206000914.png" srcset="/img/loading.gif" lazyload alt="image-20220206000913264"></p>
 <p>TIME列就是各个Java线程耗费的CPU时间，CPU时间最长的是线程ID为21742的线程，用</p>
 <figure class="highlight perl"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs perl"><span class="hljs-keyword">printf</span> <span class="hljs-string">&quot;%x\n&quot;</span> <span class="hljs-number">21742</span><br></code></pre></td></tr></table></figure>
 
@@ -416,7 +416,7 @@
 <figure class="highlight mipsasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs mipsasm"><span class="hljs-keyword">jmap </span>[option] pid<br><span class="hljs-keyword">jmap </span>[option] executable core<br><span class="hljs-keyword">jmap </span>[option] [server-id@]remote-hostname-<span class="hljs-keyword">or-ip</span><br><span class="hljs-keyword"></span><br>如果运行在<span class="hljs-number">64</span>位<span class="hljs-keyword">JVM上，可能需要指定-J-d64命令选项参数。</span><br><span class="hljs-keyword"></span><span class="hljs-keyword">jmap </span>-permstat pid<br></code></pre></td></tr></table></figure>
 
 <p>打印进程的类加载器和类加载器加载的持久代对象信息，输出：类加载器名称、对象是否存活（不可靠）、对象地址、父类加载器、已加载的类大小等信息，如下图：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20220206001150.png" srcset="/img/loading.gif" lazyload alt="image-20220206001149161"></p>
+<p><img src="https://janycode.github.io/img/posts/jstack-jmap-jstat/20220206001150.png" srcset="/img/loading.gif" lazyload alt="image-20220206001149161"></p>
 <p>   使用jmap -heap pid查看进程堆内存使用情况，包括使用的GC算法、堆配置参数和各代中堆内存使用情况。比如下面的例子：</p>
 <figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br></pre></td><td class="code"><pre><code class="hljs tap">root@ubuntu:/<span class="hljs-comment"># jmap -heap 21711</span><br>Attaching to process ID 21711, please wait...<br>Debugger attached successfully.<br>Server compiler detected.<br>JVM version is 20.10-b01<br> <br>using thread-local object allocation.<br>Parallel GC with<span class="hljs-number"> 4 </span>thread(s)<br> <br>Heap Configuration:<br>   MinHeapFreeRatio = 40<br>   MaxHeapFreeRatio = 70<br>   MaxHeapSize      =<span class="hljs-number"> 2067791872 </span>(1972.0MB)<br>   NewSize          =<span class="hljs-number"> 1310720 </span>(1.25MB)<br>   MaxNewSize       =<span class="hljs-number"> 17592186044415 </span>MB<br>   OldSize          =<span class="hljs-number"> 5439488 </span>(5.1875MB)<br>   NewRatio         = 2<br>   SurvivorRatio    = 8<br>   PermSize         =<span class="hljs-number"> 21757952 </span>(20.75MB)<br>   MaxPermSize      =<span class="hljs-number"> 85983232 </span>(82.0MB)<br> <br>Heap Usage:<br>PS Young Generation<br>Eden Space:<br>   capacity =<span class="hljs-number"> 6422528 </span>(6.125MB)<br>   used     =<span class="hljs-number"> 5445552 </span>(5.1932830810546875MB)<br>   free     =<span class="hljs-number"> 976976 </span>(0.9317169189453125MB)<br>   84.78829520089286% used<br>From Space:<br>   capacity =<span class="hljs-number"> 131072 </span>(0.125MB)<br>   used     =<span class="hljs-number"> 98304 </span>(0.09375MB)<br>   free     =<span class="hljs-number"> 32768 </span>(0.03125MB)<br>   75.0% used<br>To Space:<br>   capacity =<span class="hljs-number"> 131072 </span>(0.125MB)<br>   used     =<span class="hljs-number"> 0 </span>(0.0MB)<br>   free     =<span class="hljs-number"> 131072 </span>(0.125MB)<br>   0.0% used<br>PS Old Generation<br>   capacity =<span class="hljs-number"> 35258368 </span>(33.625MB)<br>   used     =<span class="hljs-number"> 4119544 </span>(3.9287033081054688MB)<br>   free     =<span class="hljs-number"> 31138824 </span>(29.69629669189453MB)<br>   11.683876009235595% used<br>PS Perm Generation<br>   capacity =<span class="hljs-number"> 52428800 </span>(50.0MB)<br>   used     =<span class="hljs-number"> 26075168 </span>(24.867218017578125MB)<br>   free     =<span class="hljs-number"> 26353632 </span>(25.132781982421875MB)<br>   49.73443603515625% used<br>   ....<br></code></pre></td></tr></table></figure>
 
@@ -443,7 +443,7 @@
 
 
 <p> 然后就可以在浏览器中输入主机地址:9998查看了：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20220206001327.png" srcset="/img/loading.gif" lazyload alt="image-20220206001326784"></p>
+<p><img src="https://janycode.github.io/img/posts/jstack-jmap-jstat/20220206001327.png" srcset="/img/loading.gif" lazyload alt="image-20220206001326784"></p>
 <p>上面红线框出来的部分大家可以自己去摸索下，最后一项支持OQL（对象查询语言）。</p>
 <h4 id="3-1-发现程序异常导出dump"><a href="#3-1-发现程序异常导出dump" class="headerlink" title="3.1 发现程序异常导出dump"></a>3.1 发现程序异常导出dump</h4><ol>
 <li>JVM启动时增加两个参数:</li>
@@ -458,7 +458,7 @@
 <p>获得heap.hprof以后，就可以分析你的java线程里面对象占用堆内存的情况了。</p>
 <p>推荐使用Eclipse插件Memory Analyzer Tool 或者 MAT 工具 来打开heap.hprof文件。</p>
 <p><strong>2. 查看整个JVM内存状态</strong></p>
-<p>　　jmap -heap [pid]<br><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20250324094633.png" srcset="/img/loading.gif" lazyload alt="img"></p>
+<p>　　jmap -heap [pid]<br><img src="https://janycode.github.io/img/posts/jstack-jmap-jstat/20250324094633.png" srcset="/img/loading.gif" lazyload alt="img"></p>
 <p><strong>3. 查看JVM堆中对象详细占用情况</strong><br>　　jmap -histo [pid]</p>
 <p><strong>4. 导出整个JVM 中内存信息，可以利用其它工具打开dump文件分析，例如jdk自带的visualvm工具</strong></p>
 <p>　　jmap -dump:file&#x3D;文件名.dump [pid]</p>
@@ -473,7 +473,7 @@
 <figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">root</span>@ubuntu:/# jstat -gc <span class="hljs-number">21711</span> <span class="hljs-number">250</span> <span class="hljs-number">4</span><br> <span class="hljs-attribute">S0C</span>    S1C    S0U    S1U      EC       EU        OC         OU       PC     PU    YGC     YGCT    FGC    FGCT     GCT   <br><span class="hljs-attribute">192</span>.<span class="hljs-number">0</span>  <span class="hljs-number">192</span>.<span class="hljs-number">0</span>   <span class="hljs-number">64</span>.<span class="hljs-number">0</span>   <span class="hljs-number">0</span>.<span class="hljs-number">0</span>    <span class="hljs-number">6144</span>.<span class="hljs-number">0</span>   <span class="hljs-number">1854</span>.<span class="hljs-number">9</span>   <span class="hljs-number">32000</span>.<span class="hljs-number">0</span>     <span class="hljs-number">4111</span>.<span class="hljs-number">6</span>   <span class="hljs-number">55296</span>.<span class="hljs-number">0</span> <span class="hljs-number">25472</span>.<span class="hljs-number">7</span>    <span class="hljs-number">702</span>    <span class="hljs-number">0</span>.<span class="hljs-number">431</span>   <span class="hljs-number">3</span>      <span class="hljs-number">0</span>.<span class="hljs-number">218</span>    <span class="hljs-number">0</span>.<span class="hljs-number">649</span><br><span class="hljs-attribute">192</span>.<span class="hljs-number">0</span>  <span class="hljs-number">192</span>.<span class="hljs-number">0</span>   <span class="hljs-number">64</span>.<span class="hljs-number">0</span>   <span class="hljs-number">0</span>.<span class="hljs-number">0</span>    <span class="hljs-number">6144</span>.<span class="hljs-number">0</span>   <span class="hljs-number">1972</span>.<span class="hljs-number">2</span>   <span class="hljs-number">32000</span>.<span class="hljs-number">0</span>     <span class="hljs-number">4111</span>.<span class="hljs-number">6</span>   <span class="hljs-number">55296</span>.<span class="hljs-number">0</span> <span class="hljs-number">25472</span>.<span class="hljs-number">7</span>    <span class="hljs-number">702</span>    <span class="hljs-number">0</span>.<span class="hljs-number">431</span>   <span class="hljs-number">3</span>      <span class="hljs-number">0</span>.<span class="hljs-number">218</span>    <span class="hljs-number">0</span>.<span class="hljs-number">649</span><br><span class="hljs-attribute">192</span>.<span class="hljs-number">0</span>  <span class="hljs-number">192</span>.<span class="hljs-number">0</span>   <span class="hljs-number">64</span>.<span class="hljs-number">0</span>   <span class="hljs-number">0</span>.<span class="hljs-number">0</span>    <span class="hljs-number">6144</span>.<span class="hljs-number">0</span>   <span class="hljs-number">1972</span>.<span class="hljs-number">2</span>   <span class="hljs-number">32000</span>.<span class="hljs-number">0</span>     <span class="hljs-number">4111</span>.<span class="hljs-number">6</span>   <span class="hljs-number">55296</span>.<span class="hljs-number">0</span> <span class="hljs-number">25472</span>.<span class="hljs-number">7</span>    <span class="hljs-number">702</span>    <span class="hljs-number">0</span>.<span class="hljs-number">431</span>   <span class="hljs-number">3</span>      <span class="hljs-number">0</span>.<span class="hljs-number">218</span>    <span class="hljs-number">0</span>.<span class="hljs-number">649</span><br><span class="hljs-attribute">192</span>.<span class="hljs-number">0</span>  <span class="hljs-number">192</span>.<span class="hljs-number">0</span>   <span class="hljs-number">64</span>.<span class="hljs-number">0</span>   <span class="hljs-number">0</span>.<span class="hljs-number">0</span>    <span class="hljs-number">6144</span>.<span class="hljs-number">0</span>   <span class="hljs-number">2109</span>.<span class="hljs-number">7</span>   <span class="hljs-number">32000</span>.<span class="hljs-number">0</span>     <span class="hljs-number">4111</span>.<span class="hljs-number">6</span>   <span class="hljs-number">55296</span>.<span class="hljs-number">0</span> <span class="hljs-number">25472</span>.<span class="hljs-number">7</span>    <span class="hljs-number">702</span>    <span class="hljs-number">0</span>.<span class="hljs-number">431</span>   <span class="hljs-number">3</span>      <span class="hljs-number">0</span>.<span class="hljs-number">218</span>    <span class="hljs-number">0</span>.<span class="hljs-number">649</span><br></code></pre></td></tr></table></figure>
 
 <p>要明白上面各列的意义，先看JVM堆内存布局：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20220206001434.png" srcset="/img/loading.gif" lazyload alt="image-20220206001433198"></p>
+<p><img src="https://janycode.github.io/img/posts/jstack-jmap-jstat/20220206001434.png" srcset="/img/loading.gif" lazyload alt="image-20220206001433198"></p>
 <p>可以看出：</p>
 <p>堆内存 &#x3D; 年轻代 + 年老代 + 永久代<br>年轻代 &#x3D; Eden区 + 两个Survivor区（From和To）</p>
 <p>现在来解释各列含义：</p>
@@ -676,9 +676,9 @@
                   <article class="post-prev col-6">
                     
                     
-                      <a href="/2020/06/13/19_%E6%8A%80%E6%9C%AF%E9%80%89%E5%9E%8B/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%90%AB%E4%B8%AD%E9%97%B4%E4%BB%B6%E9%80%89%E5%9E%8B/" title="数据库含中间件选型">
+                      <a href="/2020/06/13/19_%E6%8A%80%E6%9C%AF%E9%80%89%E5%9E%8B/%E9%85%8D%E7%BD%AE%E4%B8%AD%E5%BF%83%E9%80%89%E5%9E%8B/" title="配置中心选型">
                         <i class="iconfont icon-arrowleft"></i>
-                        <span class="hidden-mobile">数据库含中间件选型</span>
+                        <span class="hidden-mobile">配置中心选型</span>
                         <span class="visible-mobile">上一篇</span>
                       </a>
                     

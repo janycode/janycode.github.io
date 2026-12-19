@@ -23,18 +23,18 @@
 <meta property="og:site_name" content="姜源の全栈云笔记">
 <meta property="og:description" content="欲速则不达，欲达则欲速！ —— 佚名  一、背景针对老项目，做了许多降本增效的事情，其中发现最多的就是接口耗时过长的问题，就集中搞了一次接口性能优化。 二、接口优化方案总结1.批处理批量思想：批量操作数据库，这个很好理解，我们在循环插入场景的接口中，可以在批处理执行完成后一次性插入或更新数据库，避免多次IO。 12&#x2F;&#x2F;批量入库batchInsert();  2.异步处理异步思想：针对耗时比较长且不">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230420143101.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230420143224.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230420143313.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230420143435.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230420143532.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/12%E7%A7%8D%E4%BC%98%E9%9B%85%E7%9A%84%E6%8E%A5%E5%8F%A3%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88/20230420143101.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/12%E7%A7%8D%E4%BC%98%E9%9B%85%E7%9A%84%E6%8E%A5%E5%8F%A3%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88/20230420143224.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/12%E7%A7%8D%E4%BC%98%E9%9B%85%E7%9A%84%E6%8E%A5%E5%8F%A3%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88/20230420143313.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/12%E7%A7%8D%E4%BC%98%E9%9B%85%E7%9A%84%E6%8E%A5%E5%8F%A3%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88/20230420143435.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/12%E7%A7%8D%E4%BC%98%E9%9B%85%E7%9A%84%E6%8E%A5%E5%8F%A3%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88/20230420143532.png">
 <meta property="article:published_time" content="2023-04-07T14:30:26.000Z">
-<meta property="article:modified_time" content="2026-08-16T05:00:32.383Z">
+<meta property="article:modified_time" content="2026-12-19T10:16:34.288Z">
 <meta property="article:author" content="Jerry(姜源)">
 <meta property="article:tag" content="JavaSE">
 <meta property="article:tag" content="性能优化">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230420143101.png">
+<meta name="twitter:image" content="https://janycode.github.io/img/posts/12%E7%A7%8D%E4%BC%98%E9%9B%85%E7%9A%84%E6%8E%A5%E5%8F%A3%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88/20230420143101.png">
   
   
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -343,21 +343,21 @@
             <div class="markdown-body">
               
               <p><code>欲速则不达，欲达则欲速！</code> —— 佚名</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230420143101.png" srcset="/img/loading.gif" lazyload alt="image-20230420143059806"></p>
+<p><img src="https://janycode.github.io/img/posts/12%E7%A7%8D%E4%BC%98%E9%9B%85%E7%9A%84%E6%8E%A5%E5%8F%A3%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88/20230420143101.png" srcset="/img/loading.gif" lazyload alt="image-20230420143059806"></p>
 <h2 id="一、背景"><a href="#一、背景" class="headerlink" title="一、背景"></a>一、背景</h2><p>针对老项目，做了许多降本增效的事情，其中发现最多的就是接口耗时过长的问题，就集中搞了一次接口性能优化。</p>
 <h2 id="二、接口优化方案总结"><a href="#二、接口优化方案总结" class="headerlink" title="二、接口优化方案总结"></a>二、接口优化方案总结</h2><h3 id="1-批处理"><a href="#1-批处理" class="headerlink" title="1.批处理"></a>1.批处理</h3><p>批量思想：<code>批量操作</code>数据库，这个很好理解，我们在循环插入场景的接口中，可以在批处理执行完成后一次性插入或更新数据库，避免多次IO。</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-comment">//批量入库</span><br>batchInsert();<br></code></pre></td></tr></table></figure>
 
 <h3 id="2-异步处理"><a href="#2-异步处理" class="headerlink" title="2.异步处理"></a>2.异步处理</h3><p>异步思想：针对耗时比较长且不是结果必须的逻辑，我们可以考虑放到<code>异步执行</code>，这样能降低接口耗时。</p>
 <p>例如一个理财的申购接口，入账和写入申购文件是同步执行的，因为是T+1交易，后面这两个逻辑其实不是结果必须的，我们并不需要关注它的实时结果，所以我们考虑把入账和写入申购文件改为异步处理。如图所示：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230420143224.png" srcset="/img/loading.gif" lazyload alt="image-20230420143223625"></p>
+<p><img src="https://janycode.github.io/img/posts/12%E7%A7%8D%E4%BC%98%E9%9B%85%E7%9A%84%E6%8E%A5%E5%8F%A3%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88/20230420143224.png" srcset="/img/loading.gif" lazyload alt="image-20230420143223625"></p>
 <p>至于异步的实现方式，可以用线程池，也可以用消息队列，还可以用一些调度任务框架。</p>
 <h3 id="3-空间换时间"><a href="#3-空间换时间" class="headerlink" title="3.空间换时间"></a>3.空间换时间</h3><p>一个很好理解的空间换时间的例子是<code>合理使用缓存</code>，针对一些频繁使用且不频繁变更的数据，可以提前缓存起来，需要时直接查缓存，避免频繁地查询数据库或者重复计算。</p>
 <p>需要注意的事，这里用了合理二字，因为空间换时间也是一把双刃剑，需要综合考虑你的使用场景，毕竟缓存带来的数据一致性问题也挺令人头疼。</p>
 <p>这里的缓存可以是R2M，也可以是本地缓存、memcached，或者Map。</p>
 <p>举一个股票工具的查询例子：</p>
 <p>因为策略轮动的调仓信息，每周只更新一次，所以原来的调接口就去查库的逻辑并不合理，而且拿到调仓信息后，需要经过复杂计算，最终得出回测收益和跑赢沪深指数这些我们想要的结果。如果我们把查库操作和计算结果放入缓存，可以节省很多的执行时间。如图：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230420143313.png" srcset="/img/loading.gif" lazyload alt="image-20230420143312003"></p>
+<p><img src="https://janycode.github.io/img/posts/12%E7%A7%8D%E4%BC%98%E9%9B%85%E7%9A%84%E6%8E%A5%E5%8F%A3%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88/20230420143313.png" srcset="/img/loading.gif" lazyload alt="image-20230420143312003"></p>
 <h3 id="4-预处理"><a href="#4-预处理" class="headerlink" title="4.预处理"></a>4.预处理</h3><p>也就是预取思想，就是提前要把查询的数据，提前计算好，放入缓存即<code>预热</code>或者表中的某个字段，用的时候会大幅提高接口性能。跟上面那个例子很像，但是关注点不同。</p>
 <p>举个简单的例子：理财产品，会有根据净值计算年化收益率的数据展示需求，利用净值去套用年化收益率计算公式计算的逻辑我们可以采用预处理，这样每一次接口调用直接取对应字段就可以了。</p>
 <h3 id="5-池化思想"><a href="#5-池化思想" class="headerlink" title="5.池化思想"></a>5.池化思想</h3><p>我们都用过数据库连接池，线程池等，这就是<code>池思想</code>的体现，它们解决的问题就是避免重复创建对象或创建连接，可以重复利用，避免不必要的损耗，毕竟创建销毁也会占用时间。</p>
@@ -366,9 +366,9 @@
 <h3 id="6-串行改并行"><a href="#6-串行改并行" class="headerlink" title="6.串行改并行"></a>6.串行改并行</h3><p>串行就是，当前执行逻辑必须等上一个执行逻辑结束之后才执行，并行就是两个执行逻辑互不干扰，所以<code>并行</code>相对来说就比较节省时间，当然是建立在没有结果参数依赖的前提下。</p>
 <p>比如，理财的持仓信息展示接口，我们既需要查询用户的账户信息，也需要查询商品信息和banner位信息等等来渲染持仓页，如果是串行，基本上接口耗时就是累加的。如果是并行，接口耗时将大大降低。</p>
 <p>如图：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230420143435.png" srcset="/img/loading.gif" lazyload alt="image-20230420143434575"></p>
+<p><img src="https://janycode.github.io/img/posts/12%E7%A7%8D%E4%BC%98%E9%9B%85%E7%9A%84%E6%8E%A5%E5%8F%A3%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88/20230420143435.png" srcset="/img/loading.gif" lazyload alt="image-20230420143434575"></p>
 <h3 id="7-索引"><a href="#7-索引" class="headerlink" title="7.索引"></a>7.索引</h3><p>加索引能大大提高数据查询效率，这个在接口设计之初也会考虑到，随着需求的迭代，索引不生效的一些场景举例：</p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230420143532.png" srcset="/img/loading.gif" lazyload alt="image-20230420143531607"></p>
+<p><img src="https://janycode.github.io/img/posts/12%E7%A7%8D%E4%BC%98%E9%9B%85%E7%9A%84%E6%8E%A5%E5%8F%A3%E4%BC%98%E5%8C%96%E6%96%B9%E6%A1%88/20230420143532.png" srcset="/img/loading.gif" lazyload alt="image-20230420143531607"></p>
 <h3 id="8-避免大事务"><a href="#8-避免大事务" class="headerlink" title="8.避免大事务"></a>8.避免大事务</h3><p>所谓大事务问题，就是运行时间较长的事务，由于事务一致不提交，会导致数据库连接被占用，影响到别的请求访问数据库，影响别的接口性能。</p>
 <p>举个例子：</p>
 <figure class="highlight reasonml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs reasonml">@<span class="hljs-constructor">Transactional(<span class="hljs-params">value</span> = <span class="hljs-string">&quot;taskTransactionManager&quot;</span>, <span class="hljs-params">propagation</span> = Propagation.REQUIRED, <span class="hljs-params">isolation</span> = Isolation.READ_COMMITTED, <span class="hljs-params">rollbackFor</span> = &#123;RuntimeException.<span class="hljs-params">class</span>, Exception.<span class="hljs-params">class</span>&#125;)</span><br> public BasicResult purchase<span class="hljs-constructor">Request(PurchaseRecord <span class="hljs-params">record</span>)</span> &#123;<br>     BasicResult result = <span class="hljs-keyword">new</span> <span class="hljs-constructor">BasicResult()</span>;<span class="hljs-operator"></span><br><span class="hljs-operator">     ...</span><br><span class="hljs-operator">     </span>pushRpc.<span class="hljs-keyword">do</span><span class="hljs-constructor">Push(<span class="hljs-params">record</span>)</span>;        <br>     result.set<span class="hljs-constructor">Info(ResultInfoEnum.SUCCESS)</span>;<br>     return result;<br> &#125;<br></code></pre></td></tr></table></figure>

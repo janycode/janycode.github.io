@@ -23,17 +23,17 @@
 <meta property="og:site_name" content="姜源の全栈云笔记">
 <meta property="og:description" content="约定优于配置，这是SpringBoot中的一个很重要特性，此特性让可以在几秒中之内完成一个项目的搭建，无需任何配置。  为什么要自动配置 手动配置很麻烦且容易出问题  构建一个一样的项目耗时长且复杂  Overview概括来说，就是借助@Import的支持，收集和注册特定场景相关的bean定义来进行自动配置  eg:  @EnableAutoConfiguration 是通过@Import将**">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230527104746.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230527104833.png">
-<meta property="og:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230527105306.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/SpringBoot%E8%87%AA%E5%8A%A8%E9%85%8D%E7%BD%AE%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%8F%8A%E6%BA%90%E7%A0%81%E8%A7%A3%E6%9E%90/20230527104746.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/SpringBoot%E8%87%AA%E5%8A%A8%E9%85%8D%E7%BD%AE%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%8F%8A%E6%BA%90%E7%A0%81%E8%A7%A3%E6%9E%90/20230527104833.png">
+<meta property="og:image" content="https://janycode.github.io/img/posts/SpringBoot%E8%87%AA%E5%8A%A8%E9%85%8D%E7%BD%AE%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%8F%8A%E6%BA%90%E7%A0%81%E8%A7%A3%E6%9E%90/20230527105306.png">
 <meta property="article:published_time" content="2020-11-01T07:05:15.000Z">
-<meta property="article:modified_time" content="2026-08-16T05:00:32.395Z">
+<meta property="article:modified_time" content="2026-12-19T10:16:34.321Z">
 <meta property="article:author" content="Jerry(姜源)">
 <meta property="article:tag" content="源码分析">
 <meta property="article:tag" content="Spring">
 <meta property="article:tag" content="SpringBoot">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230527104746.png">
+<meta name="twitter:image" content="https://janycode.github.io/img/posts/SpringBoot%E8%87%AA%E5%8A%A8%E9%85%8D%E7%BD%AE%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%8F%8A%E6%BA%90%E7%A0%81%E8%A7%A3%E6%9E%90/20230527104746.png">
   
   
     <meta name="referrer" content="no-referrer-when-downgrade">
@@ -355,9 +355,9 @@
 <li><code>@EnableScheduling</code> 是通过@Import将**<code>Spring调度框架</code><strong>相关的bean定义都加载到<code>IoC容器</code>，对应的组件为：</strong>SchedulingConfiguration**</li>
 <li><code>@EnableMBeanExport</code> 是通过@Import将**<code>JMX</code><strong>相关的bean定义加载到<code>IoC容器</code>，对应的组件为：</strong>MBeanExportConfiguration**</li>
 </ul>
-<h2 id="自动配置基本流程"><a href="#自动配置基本流程" class="headerlink" title="自动配置基本流程"></a>自动配置基本流程</h2><p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230527104746.png" srcset="/img/loading.gif" lazyload alt="image-20230527104745586"></p>
+<h2 id="自动配置基本流程"><a href="#自动配置基本流程" class="headerlink" title="自动配置基本流程"></a>自动配置基本流程</h2><p><img src="https://janycode.github.io/img/posts/SpringBoot%E8%87%AA%E5%8A%A8%E9%85%8D%E7%BD%AE%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%8F%8A%E6%BA%90%E7%A0%81%E8%A7%A3%E6%9E%90/20230527104746.png" srcset="/img/loading.gif" lazyload alt="image-20230527104745586"></p>
 <p>加载示意图，关键的是SpringFactoryLoader类： </p>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230527104833.png" srcset="/img/loading.gif" lazyload alt="20201101195330642"></p>
+<p><img src="https://janycode.github.io/img/posts/SpringBoot%E8%87%AA%E5%8A%A8%E9%85%8D%E7%BD%AE%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%8F%8A%E6%BA%90%E7%A0%81%E8%A7%A3%E6%9E%90/20230527104833.png" srcset="/img/loading.gif" lazyload alt="20201101195330642"></p>
 <h2 id="源码解析"><a href="#源码解析" class="headerlink" title="源码解析"></a>源码解析</h2><p>在构建SpringBoot项目的时候，启动类是这样的</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs java"><span class="hljs-meta">@SpringBootApplication</span><br><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">SpringDemoApplication</span> &#123;<br>	<span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title function_">main</span><span class="hljs-params">(String[] args)</span> &#123;<br>		SpringApplication.run(SpringDemoApplication.class, args);<br>	&#125;<br>&#125;<br></code></pre></td></tr></table></figure>
 
@@ -410,7 +410,7 @@
 <li>获取所有key为<code>org.springframework.boot.autoconfigure.EnableautoConfiguration</code>的配置项（也可能是Enablexxx） </li>
 <li>通过反射来实例化对应标有@Configuration注解的JavaConfig形式的IoC容器配置类，然后统一汇总到IoC容器中</li>
 </ol>
-<p><img src="https://jy-imgs.oss-cn-beijing.aliyuncs.com/img/20230527105306.png" srcset="/img/loading.gif" lazyload alt="image-20230527105305269"></p>
+<p><img src="https://janycode.github.io/img/posts/SpringBoot%E8%87%AA%E5%8A%A8%E9%85%8D%E7%BD%AE%E5%AE%9E%E7%8E%B0%E5%8E%9F%E7%90%86%E5%8F%8A%E6%BA%90%E7%A0%81%E8%A7%A3%E6%9E%90/20230527105306.png" srcset="/img/loading.gif" lazyload alt="image-20230527105305269"></p>
 
               
             </div>
